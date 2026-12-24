@@ -44,16 +44,21 @@ def card(kind,kicker,title,sub,body,meaning,src,out,body_size=32):
     y=center(d,y+2,sub,ImageFont.truetype(FR,24),(255,255,255))
     font=ImageFont.truetype(FB,body_size)
     lines=wrap(d,body,font,650); lh=int(body_size*1.85)
-    y0=max(300,(760-len(lines)*lh)//2+120)
+    if len(lines)*lh>500: lh=int(500/len(lines))
+    y0=max(285,(800-len(lines)*lh)//2+110)
     for line in lines:
         w=d.textlength(line,font=font)
         d.text(((W-w)/2,y0),line,font=font,fill=(255,255,255),direction='rtl'); y0+=lh
     d.rounded_rectangle([W/2-56,810,W/2+56,814],radius=2,fill=(201,162,75))
-    d.rounded_rectangle([54,848,W-54,1110],radius=18,fill=(255,255,255,33),outline=(255,255,255,51),width=2)
-    yy=872; mf=ImageFont.truetype(FR,25)
-    for line in wrap(d,meaning,mf,600)[:6]:
+    d.rounded_rectangle([54,840,W-54,1132],radius=18,fill=(255,255,255,33),outline=(255,255,255,51),width=2)
+    yy=862; mf=ImageFont.truetype(FR,23)
+    mlines=wrap(d,meaning,mf,600)
+    while len(mlines)>6:
+        meaning=meaning.rsplit(' ',1)[0].rstrip('،؛')+'…'
+        mlines=wrap(d,meaning,mf,600)
+    for line in mlines:
         w=d.textlength(line,font=mf)
-        d.text((W-84-w,yy),line,font=mf,fill=(255,255,255),direction='rtl'); yy+=45
+        d.text((W-84-w,yy),line,font=mf,fill=(255,255,255),direction='rtl'); yy+=42
     center(d,1155,src,ImageFont.truetype(FR,21),(255,255,255))
     im.resize((640,1040)).save(out,quality=62,optimize=True) if im.size!=(640,1040) else im.save(out,quality=62,optimize=True)
 def main():
