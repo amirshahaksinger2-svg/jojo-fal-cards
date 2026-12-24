@@ -1,0 +1,29 @@
+name: Render fortune cards
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Pillow and fonts
+        run: |
+          pip install pillow
+          mkdir -p guide
+          curl -sL -o guide/Vazirmatn-Bold.ttf https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Bold.ttf
+          curl -sL -o guide/Vazirmatn-Regular.ttf https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf
+      - name: Render all fortune cards
+        run: python3 render_all.py 'pool*.b64' cards
+      - name: Commit cards
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add cards
+          git commit -m "Self-rendered fortune cards" || echo "nothing to commit"
+          git push
